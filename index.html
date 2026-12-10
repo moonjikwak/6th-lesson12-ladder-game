@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Are You Happy? Ladder Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FFF8EC;--card:#FFFFFF;--ink:#4A3B2F;--soft:#8A7A6B;--ladder:#F6AE2D;--accent:#FF8A5B;--good:#4CBF8A;--bad:#F27272}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito',sans-serif;font-size:20px;min-height:100vh}
+h1,h2,.f{font-family:'Fredoka',sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block}
+.card{background:var(--card);border-radius:28px;padding:24px;box-shadow:0 8px 24px rgba(160,110,40,.12);text-align:center}
+h1{font-size:36px;margin:8px 0;color:var(--accent)}
+.sub{color:var(--soft);margin:0 0 16px}
+.btn{font-family:'Fredoka',sans-serif;font-size:24px;border:none;border-radius:999px;padding:14px 34px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 5px 0 #D9673C;margin-top:12px}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #D9673C}
+.bigface{font-size:52px;letter-spacing:6px}
+.how{text-align:left;background:#FFF3DA;border-radius:20px;padding:14px 20px;font-size:18px;line-height:1.6}
+.top{display:flex;justify-content:space-between;font-family:'Fredoka';font-size:22px;margin-bottom:10px}
+.pill{background:#fff;border-radius:999px;padding:6px 16px;box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.row{display:flex}
+.row>div{flex:1;display:flex;justify-content:center}
+.face{width:86%;aspect-ratio:1;border-radius:20px;border:none;font-size:clamp(30px,8vw,52px);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 rgba(0,0,0,.12);transition:transform .15s}
+.face span{font-family:'Fredoka';font-size:clamp(11px,2.8vw,16px);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.face:hover:not(:disabled){transform:scale(1.07)}
+.face:disabled{cursor:default;opacity:.55}
+.face.pick{opacity:1;outline:5px solid var(--accent);transform:scale(1.07)}
+svg{display:block;width:100%;height:auto}
+.scene{width:86%;aspect-ratio:1;border-radius:20px;background:#FFF0D6;display:flex;align-items:center;justify-content:center;font-size:clamp(24px,6.5vw,42px);transition:transform .2s}
+.scene.hit{background:#FFE08A;transform:scale(1.1);box-shadow:0 0 0 5px var(--accent)}
+.scene{position:relative}
+.gift{position:absolute;top:-14px;right:-10px;font-size:30px;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+.plus{display:inline-block;background:#FFE08A;border-radius:999px;padding:2px 12px;margin:2px;font-size:19px}
+.status{text-align:center;margin:14px 0 6px;font-family:'Fredoka';font-size:22px}
+.panel{margin-top:12px}
+.q{font-family:'Fredoka';font-size:28px;margin-bottom:4px}
+.q b{color:var(--accent)}
+.opt{display:block;width:100%;font-family:'Nunito';font-weight:800;font-size:21px;border:3px solid #F1DFC3;background:#fff;color:var(--ink);border-radius:20px;padding:14px;margin:10px 0;cursor:pointer;text-align:left}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.correct{background:#DDF6EA;border-color:var(--good)}
+.opt.wrong{background:#FDE2E2;border-color:var(--bad)}
+.msg{font-family:'Fredoka';font-size:22px;margin:8px 0;line-height:1.4}
+.score{font-family:'Fredoka';font-size:56px;color:var(--accent);margin:6px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<section id="start" class="screen on"><div class="card">
+  <div class="bigface">😄😢😟😫😠</div>
+  <h1>Why Are You Happy?</h1>
+  <p class="sub">사다리 타기 게임 · 6학년 Lesson 12</p>
+  <div class="how">
+    1. 표정 하나를 골라 물어봐요: <b>"Why are you ___?"</b><br>
+    2. 사다리를 타고 내려가 그림에 도착해요.<br>
+    3. 그림에 맞는 <b>"Because ___."</b> 문장을 골라요. 맞히면 <b>+10점</b>!<br>
+    4. 질문한 표정과 그림 친구의 기분이 같으면 ⭐ <b>+5점</b> 보너스!<br>
+    5. 사다리 끝 어딘가에 🎁 깜짝 선물이 숨어 있어요. 찾으면 <b>+20점</b>!<br>
+    6. 모두 5번 해요.
+  </div>
+  <button class="btn" onclick="startGame()">Start! ▶</button>
+</div></section>
+
+<section id="game" class="screen">
+  <div class="top"><span class="pill" id="roundTxt">Round 1 / 5</span><span class="pill" id="scoreTxt">🏅 0점</span></div>
+  <div class="card" style="padding:16px 10px">
+    <div class="row" id="faces"></div>
+    <svg id="ladder" viewBox="0 0 500 300"></svg>
+    <div class="row" id="scenes"></div>
+    <div class="status" id="status"></div>
+    <div class="panel" id="panel"></div>
+  </div>
+</section>
+
+<section id="end" class="screen"><div class="card">
+  <h1>Finished! 🎉</h1>
+  <div class="score" id="finalScore"></div>
+  <div class="msg" id="finalStars"></div>
+  <div class="msg" id="finalMsg"></div>
+  <button class="btn" onclick="startGame()">Play Again 🔄</button>
+</div></section>
+
+</div>
+<script>
+const FEELINGS=[
+  {word:'happy',  emoji:'😄',color:'#F38FB1',scene:'🏆🏀',reason:'I won the game.'},
+  {word:'sad',    emoji:'😢',color:'#4FB8DE',scene:'🧸❓',reason:'I lost my toy.'},
+  {word:'worried',emoji:'😟',color:'#9B7FC4',scene:'📝➗',reason:'I have a math quiz.'},
+  {word:'tired',  emoji:'😫',color:'#4A5AA8',scene:'🌙📖',reason:'I studied late.'},
+  {word:'angry',  emoji:'😠',color:'#5DBB94',scene:'🤖💥',reason:'My brother broke my robot.'}
+];
+const ROUNDS=5, H=300, LEVELS=[28,52,76,100,124,148,172,196,220,244,268];
+let round=0,score=0,stars=0,gifts=0,points=0,giftCol=0,gotGift=false,busy=false,order=[],rungs=[];
+const $=id=>document.getElementById(id);
+const X=c=>50+100*c;
+
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=0.85;speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');}
+
+function makeLadder(){
+  rungs=[];const count=[0,0,0,0];
+  LEVELS.forEach(y=>{const used=[];
+    shuffle([0,1,2,3]).forEach(g=>{
+      if(Math.random()<0.4&&count[g]<5&&!used.some(u=>Math.abs(u-g)<=1)){used.push(g);count[g]++;rungs.push({y,g});}
+    });
+  });
+  for(let g=0;g<4;g++) if(count[g]===0){
+    const y=LEVELS.find(y=>!rungs.some(r=>r.y===y&&Math.abs(r.g-g)<=1));
+    if(y!==undefined){rungs.push({y,g});count[g]++;}
+  }
+}
+function trace(c){
+  const pts=[[X(c),0]];
+  LEVELS.forEach(y=>{
+    if(rungs.some(r=>r.y===y&&r.g===c)){pts.push([X(c),y],[X(c+1),y]);c++;}
+    else if(rungs.some(r=>r.y===y&&r.g===c-1)){pts.push([X(c),y],[X(c-1),y]);c--;}
+  });
+  pts.push([X(c),H]);return {pts,end:c};
+}
+function drawLadder(){
+  let s='';
+  for(let c=0;c<5;c++) s+=`<line x1="${X(c)}" y1="0" x2="${X(c)}" y2="${H}" stroke="#F6AE2D" stroke-width="12" stroke-linecap="round"/>`;
+  rungs.forEach(r=>s+=`<line x1="${X(r.g)}" y1="${r.y}" x2="${X(r.g+1)}" y2="${r.y}" stroke="#F6AE2D" stroke-width="9" stroke-linecap="round"/>`);
+  s+=`<polyline id="trace" fill="none" stroke="#FF5A5A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" points=""/>`;
+  s+=`<circle id="dot" r="13" cx="-50" cy="-50" fill="#fff" stroke="#FF5A5A" stroke-width="5"/>`;
+  $('ladder').innerHTML=s;
+}
+
+function startGame(){round=0;score=0;stars=0;gifts=0;points=0;show('game');setupRound();}
+function showPts(){$('scoreTxt').textContent=`🏅 ${points}점`;}
+function setupRound(){
+  busy=false;gotGift=false;giftCol=Math.floor(Math.random()*5);order=shuffle([0,1,2,3,4]);makeLadder();drawLadder();
+  $('roundTxt').textContent=`Round ${round+1} / ${ROUNDS}`;
+  showPts();
+  $('faces').innerHTML=FEELINGS.map((f,i)=>`<div><button class="face" style="background:${f.color}" onclick="pick(${i})">${f.emoji}<span>${f.word}</span></button></div>`).join('');
+  $('scenes').innerHTML=order.map(i=>`<div><div class="scene">${FEELINGS[i].scene}</div></div>`).join('');
+  $('status').innerHTML='표정을 골라 물어보세요! <b>Why are you ___?</b>';
+  $('panel').innerHTML='';
+}
+function pick(c){
+  if(busy)return;busy=true;
+  document.querySelectorAll('.face').forEach((b,i)=>{b.disabled=true;if(i===c)b.classList.add('pick');});
+  $('status').innerHTML=`🙋 Why are you <b style="color:var(--accent)">${FEELINGS[c].word}</b>?`;
+  speak(`Why are you ${FEELINGS[c].word}?`);
+  setTimeout(()=>ride(c),900);
+}
+function ride(c){
+  const {pts,end}=trace(c),segs=[];let total=0;
+  for(let i=1;i<pts.length;i++){const l=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);segs.push(l);total+=l;}
+  const tr=$('trace'),dot=$('dot'),t0=performance.now(),dur=total/0.28;
+  function step(now){
+    const d=Math.min(1,(now-t0)/dur)*total;let acc=0,cur=pts[0];const shown=[pts[0]];
+    for(let i=0;i<segs.length;i++){
+      if(acc+segs[i]<=d){acc+=segs[i];cur=pts[i+1];shown.push(cur);}
+      else{const t=(d-acc)/segs[i];cur=[pts[i][0]+(pts[i+1][0]-pts[i][0])*t,pts[i][1]+(pts[i+1][1]-pts[i][1])*t];shown.push(cur);break;}
+    }
+    tr.setAttribute('points',shown.map(p=>p.join(',')).join(' '));
+    dot.setAttribute('cx',cur[0]);dot.setAttribute('cy',cur[1]);
+    if(d<total)requestAnimationFrame(step);else land(c,end);
+  }
+  requestAnimationFrame(step);
+}
+function land(c,end){
+  const asked=FEELINGS[c],pic=FEELINGS[order[end]];
+  const sc=document.querySelectorAll('.scene')[end];sc.classList.add('hit');
+  if(end===giftCol){gotGift=true;gifts++;points+=20;showPts();sc.insertAdjacentHTML('beforeend','<span class="gift">🎁</span>');}
+  const opts=shuffle([pic,...shuffle(FEELINGS.filter(f=>f!==pic)).slice(0,2)]);
+  $('status').innerHTML=(gotGift?'🎁 <b style="color:var(--accent)">Surprise! 깜짝 선물 +20점!</b><br>':'')+`그림을 보고 이유를 말해 주세요! ${pic.scene}`;
+  $('panel').innerHTML=`<div class="q">Why are you <b>${asked.word}</b>?</div>`+
+    opts.map((o,i)=>`<button class="opt" data-i="${i}">Because ${o.reason}</button>`).join('')+
+    `<div class="msg" id="msg"></div><div id="next"></div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b,opts[+b.dataset.i],asked,pic));
+}
+function answer(btn,o,asked,pic){
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.textContent===`Because ${pic.reason}`)b.classList.add('correct');});
+  let m,plus=[];
+  if(o===pic){
+    score++;points+=10;plus.push('정답 +10');
+    if(asked===pic){stars++;points+=5;plus.push('⭐ +5');m=`Great! 🎉 Perfect match! 질문과 대답이 딱 어울려요!`;}
+    else m=`Great! 🎉 이 친구는 <b>${pic.word}</b> 기분이네요. 질문은 <b>${asked.word}</b>였죠? 😆`;
+  }else{
+    btn.classList.add('wrong');
+    m=`Good try! 정답은 "Because ${pic.reason}" 예요. 다음엔 맞힐 수 있어요! 💪`;
+  }
+  if(gotGift)plus.push('🎁 +20');
+  if(plus.length)m+='<br>'+plus.map(x=>`<span class="plus">${x}</span>`).join('');
+  speak(`Because ${pic.reason}`);
+  $('msg').innerHTML=m;
+  showPts();
+  const last=round>=ROUNDS-1;
+  $('next').innerHTML=`<button class="btn">${last?'See My Score 🏁':'Next ▶'}</button>`;
+  $('next').firstChild.onclick=()=>{round++;last?finish():setupRound();};
+}
+function finish(){
+  show('end');
+  $('finalScore').textContent=`🏅 ${points}점`;
+  $('finalStars').innerHTML=`정답 ${score} / ${ROUNDS}<br>⭐ 보너스 ${stars}번 · 🎁 깜짝 선물 ${gifts}개`;
+  $('finalMsg').textContent= score===ROUNDS?'Amazing! 모든 이유를 다 맞혔어요! 🌟':
+    score>=3?'Great job! 감정과 이유를 아주 잘 말했어요! 👏':'Nice try! 끝까지 잘했어요. 한 번 더 해 볼까요? 😊';
+  speak(score>=3?'Great job!':'Nice try!');
+}
+</script>
+</body>
+</html>
